@@ -110,6 +110,7 @@
   .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ev-text { display: grid; gap: .9em; max-width: 31.6em; font-family: var(--serif); margin: calc(var(--gut) * 2) 0 calc(1.2em - 3.3vw); }
   .sr + .ev-text, .ev-title + .ev-text { margin-top: 0; }
+  .ev-text.ev-link { margin: .9em 0 0; }
   .ev-text a { text-decoration: underline; text-underline-offset: .2em; }
   .plist { display: grid; gap: 1.2em; justify-items: start; }
   .plist a { color: var(--mute); transition: color .3s ease; }
@@ -391,12 +392,19 @@ const TEAMS = [
     work: [
       // The 7 Harmony templates: name, link to the Wix template page, then a scroll of it (from the GIFs, as MP4).
       { slug: "harmony-templates", title: "Harmony templates", rows: [
-        ["Bread Shop", "3899", "bread-shop"], ["Coming Soon", "wh-1002", "coming-soon"], ["Cyber Security Company", "wh-1004", "cyber-security"],
-        ["Product Landing Page", "wh-1005", "product-landing-page"], ["Photographer", "wh-1012", "photographer"],
-        ["Digital Artist", "wh-1018", "digital-artist"], ["Illustrator", "wh-1367", "illustrator"],
-      ].flatMap(([name, id, f]) => [
-        { title: name, link: `https://www.wix.com/website-template/view/html/${id}` },
-        [{ type: "video", src: `assets/wix-templates/harmony/${f}.mp4`, poster: `assets/wix-templates/harmony/${f}.jpg` }]]) },
+        // Descriptions written from the designs, approved by Ella (2026-12-03).
+        ["Bread Shop", "3899", "bread-shop", "A bakery website in bold red and cream: a huge headline, a scrolling banner and big photos of the bread, with online ordering up front."],
+        ["Coming Soon", "wh-1002", "coming-soon", "A launch page with one big headline over a soft, glowing gradient, plus a mailing list sign-up and social links."],
+        ["Cyber Security Company", "wh-1004", "cyber-security", "A dark, confident site for a security company, built around a large photo, a clear promise and a demo button."],
+        ["Product Landing Page", "wh-1005", "product-landing-page", "A landing page for a smart lamp: a playful 3D object on bright blue, a short headline and a pre-order button."],
+        ["Photographer", "wh-1012", "photographer", "A quiet portfolio for a photographer: a row of portraits that lets the work lead, with a simple menu."],
+        ["Digital Artist", "wh-1018", "digital-artist", "A bold portfolio for a multidisciplinary artist: the name in huge type on hot pink and yellow, with a list of projects."],
+        ["Illustrator", "wh-1367", "illustrator", "A dark, playful portfolio for an illustrator: outlined headline type and a slider of colourful illustrations."],
+      ].flatMap(([name, id, f, desc]) => [
+        name,
+        { text: [desc] },
+        [{ type: "video", src: `assets/wix-templates/harmony/${f}.mp4`, poster: `assets/wix-templates/harmony/${f}.jpg` }],
+        { text: [`[View the template](https://www.wix.com/website-template/view/html/${id})`], link: true }]) },
       // Ella's text, lightly edited: the premise, the art-style moodboards, the sets each designer made, then the content in the editor.
       { slug: "add-panel", title: "Add panel for Wix Harmony",
         blurb: ["A complicated project with an ambitious premise. Together with the team lead of the AI content creation team, I co-led the creation of brand new content for the Add panel of Wix Harmony, the new editor that was about to launch.",
@@ -792,7 +800,7 @@ function projectBody(w, t) {
 }
 function projectBodyInner(w, t) {
   if (w.rows) return w.rows.map(r => r === "team" ? teamNotes(t) : typeof r === "string" ? `<h3 class="ev-title reveal">${esc(r)}</h3>`
-    : r.text ? `<div class="ev-text reveal">${paras(r.text)}</div>`
+    : r.text ? `<div class="ev-text reveal${r.link ? " ev-link" : ""}">${paras(r.text)}</div>`
     : r.title ? `<h3 class="ev-title reveal">${esc(r.title)}<a class="t-link" href="${r.link}" target="_blank" rel="noopener">View the template <span aria-hidden="true">↗</span></a></h3>`
     : rowHTML(r)).join("");
   if (!w.cs) return mediaHTML(w.media);
