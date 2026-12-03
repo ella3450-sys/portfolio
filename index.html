@@ -61,20 +61,20 @@
   /* The homepage scrolls: statement, the row of tiles (shown whole), then the footer */
   #home { overflow: clip; }
   body:not(.is-team) .top { background: var(--home); }
-  .h-head { padding: calc(83 * var(--px)) var(--gut) 0; }
+  .h-head { padding: calc(98 * var(--px)) var(--gut) 0; }
   .h-statement { max-width: 18.5em; margin: 0 auto; text-align: center; line-height: 1.05; }
 
   /* A row of tiles at their own sizes; the active one sits in the middle */
-  .stage { position: relative; margin-top: calc(48 * var(--px)); overflow: clip; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .stage { position: relative; margin-top: calc(56 * var(--px)); overflow: clip; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .stage.drag { cursor: grabbing; }
   .track { display: flex; align-items: center; gap: calc(40 * var(--px)); width: max-content; will-change: transform; }
-  /* mennour.com timing (300ms). The middle tile is 564px tall;
+  /* Slow ease-in-out move (1.1s). The middle tile is 564px tall;
      side tiles are 360px tall. Widths follow each picture's ratio, and the size change animates with the move. */
-  .track.anim { transition: transform .3s ease; }
+  .track.anim { transition: transform 1.1s cubic-bezier(.65,0,.35,1); }   /* slow ease-in-out, so the cloth sways gently */
   .tile { flex: none; width: calc(var(--r) * var(--side) * var(--px)); }
   .tile.on { width: calc(var(--r) * var(--main) * var(--px)); }
   .track { --main: 564; --side: 360; }
-  .track.anim .tile { transition: width .3s ease; }
+  .track.anim .tile { transition: width 1.1s cubic-bezier(.65,0,.35,1); }
   .tile .cap {
     font-family: var(--serif); font-size: max(15px, calc(18 * var(--px))); line-height: 1.33; letter-spacing: 0;
     margin-bottom: calc(12 * var(--px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -85,6 +85,10 @@
   .foot .mid { position: absolute; top: var(--gut); left: 50%; transform: translateX(-50%); }
   .foot .links { grid-column: 4; justify-self: end; display: flex; gap: .9em; }
   .foot a:hover { color: var(--mute); }
+  /* Cloth: a WebGL layer over the tiles draws their pictures as hanging cloth (see cloth() in the script). */
+  .stage .cloth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .stage.gl .tile .pic { background: transparent; }
+  .stage.gl .tile .pic > img, .stage.gl .tile .pic > video { opacity: 0; }
   .tile .pic { position: relative; aspect-ratio: var(--r); background: var(--tile); overflow: hidden; }
   .tile .pic > img, .tile .pic > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); pointer-events: none; }
   .tile .win { position: absolute; overflow: hidden; }
@@ -118,7 +122,7 @@
 
   /* Team blurb at the top of the scroll */
   .blurb { display: grid; grid-template-columns: calc(200 * var(--px)) 1fr; gap: var(--gut); padding-top: .2em; min-height: calc(257 * var(--px)); align-content: start; }
-  .blurb h3 { color: var(--mute); max-width: 11em; }
+  .blurb h3 { color: var(--ink); max-width: 11em; }   /* Ella, 2026-12-03: the team name in black */
   .blurb .body { display: grid; gap: .9em; max-width: 31.6em; font-family: var(--serif); }
   .p-head { margin-bottom: calc(10 * var(--px) - 3.3vw); }
   /* Project pages (not the team's first): title at the top, level with the menu, its blurb below, then images */
@@ -134,18 +138,26 @@
   .t-media.swap { opacity: 0; transform: translateY(16px); }
 
   /* Text blocks in the scroll: label on the left, text on the right */
-  .tx { display: grid; grid-template-columns: 1fr 2fr; gap: var(--gut); padding-top: .2em; }
-  .tx > h3 { color: var(--mute); }
+  /* Same columns as the team blurb above (.blurb), so labels and text line up with it. */
+  .tx { display: grid; grid-template-columns: calc(200 * var(--px)) 1fr; gap: var(--gut); padding-top: .2em; }
+  .tx > h3 { color: var(--mute); max-width: 11em; }
+  .tx.ink > h3 { color: var(--ink); max-width: 12em; }   /* the case study's subtitle, as the first label */
+  /* When the text starts with a ruled list, drop the label to the list's first line. */
+  .tx > h3:has(+ .body > .items:first-child) { padding-top: calc(.9em + 1px); }
   .tx .body { display: grid; gap: .9em; max-width: 34em; font-family: var(--serif); }
   .tx .lead, .tx .nums .n { font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .tx .lead { font-size: calc(var(--big) * .62); line-height: 1.02; letter-spacing: -.02em; }
+  .tx .lead.short { max-width: 10.7em; }   /* the outcome line breaks onto two lines */
+  .tx .lead + p { margin-top: 5px; }   /* a little more air under a big lead line */
   .items { display: grid; gap: .9em; }
   .items li { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--gut); padding-top: .9em; border-top: 1px solid var(--line); }
   .items li.plain { grid-template-columns: 1fr; }
   .items li b { font-weight: inherit; }
+  * + .facts { margin-top: 8px; }   /* a little air between the text and the role / team facts */
   .facts { display: grid; gap: .5em; }
   .facts div { display: grid; grid-template-columns: 7em 1fr; gap: var(--gut); }
   .facts dt { color: var(--mute); }
+  * + .nums { margin-top: 10px; }   /* a little air between the text and the numbers */
   .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 1.6em var(--gut); }
   .nums .n { font-size: var(--big); line-height: .95; letter-spacing: -.025em; margin-bottom: .3em; }
   .nums p + p { margin-top: .35em; }
@@ -246,7 +258,7 @@
 </main>
 
 <!-- Ella's v1 case-study texts, unchanged. -->
-<script type="application/json" id="caseData">{"base44-components": {"id": "base44-components", "title": "Base44 Designed components", "subtitle": "A hand-crafted component library for an AI-native builder, with an AI design workflow and an agentic QA loop behind it", "context": "A first-of-its-kind component library for the Base44 web and app builder, so users can add well-designed UI that also works better: solving real functional needs and adding genuine UX value, not generic AI output.", "role": ["**Role:** Design Lead & AI Workflow Architect. Set the creative direction, guided the team's AI workflow and built an automated QA agent.", "**Timeline:** 4 months.", "**Team:** Design Lead (me), Content Strategist, AI Specialist, Dedicated Builder Engineer, and 10+ designers across Tel Aviv and Kyiv."], "status": "Live in the Base44 builder.", "statement": "How do you build a component library for an AI-native builder that beats generic AI output, with more than ten designers in two cities?", "challenge": ["Generic AI generators produce cookie-cutter UI that lacks thoughtful UX. Every component needed real design craft and intentional functionality, and had to keep working inside whatever app it landed in."], "constraints": ["**Beating “AI slop”.** Bring real design craft and intentional functionality to every component.", "**Guiding distributed teams.** 10+ designers across Tel Aviv and Kyiv needed clear frameworks and regular oversight to keep quality consistent.", "**Complex functional QA.** Components had to inherit host site themes and keep their logic intact, like a shopping cart connected to checkout."], "did": ["**Built the content strategy on real demand.** With our Content Strategist I analysed Base44 search trends. Demand was highest for data visualization, where template components are usually dry, so we redesigned analytics panels, metrics cards and data tables to make complex admin layouts clear and engaging.", "**Kept two teams visually aligned.** Reference moodboards and style guidelines set expectations from the start, and a custom internal tracking app surfaced design drift early in weekly syncs.", "**Guided an AI-assisted design workflow.** I tested and refined the Claude prompt logic myself to find edge cases, then walked designers through it step by step, keeping their output aligned with Base44's structural rules.", "**Turned QA into an agent.** See below."], "hero": {"type": "video", "src": "assets/designed/components/components-hero.mp4", "poster": "assets/designed/components/components-hero.jpg", "label": "", "flat": true}, "sections": [{"title": "Streamlining QA with an agentic skill", "text": ["QA started as a manual bottleneck: hours of clicking through test sites to check responsive behavior, links and functional logic for every component. I designed an automated agentic QA workflow that turned it into a quick final sign-off."], "gallery": [{"type": "video", "src": "assets/designed/components/comp-01.mp4", "poster": "assets/designed/components/comp-01.jpg", "label": "", "caption": "Image Gallery 3: a numbered list that shows each item’s image."}, {"type": "video", "src": "assets/designed/components/comp-03.mp4", "poster": "assets/designed/components/comp-03.jpg", "label": "", "caption": "Image Gallery 7: a list of items, each opening its photo and description."}, {"type": "video", "src": "assets/designed/components/image-gallery-12.mp4", "poster": "assets/designed/components/image-gallery-12.jpg", "label": "", "caption": "Image Gallery 12: images build up into a collage, each with a title and credit."}], "cols": 1, "tiles": "framed"}], "statsLead": [{"num": "Used by thousands of people, every day.", "text": "The Base44 AI builder adds the library's components to the apps people create: around 11,000–12,000 new apps a day, and up to 800 an hour at peak times."}], "stats": [{"num": "30,000+", "text": "apps built with the components in the first days after launch.", "note": "For about 28,000 unique users."}, {"num": "83%", "text": "of apps get a matching component, found in about 0.25 seconds.", "note": "With a 100% success rate."}, {"num": "166", "text": "unique components actively deployed.", "items": ["Hero sections · ~14.6k apps", "Stat cards · 5.4k apps", "Dashboards · 2.1k apps"]}], "introMedia": [{"type": "video", "src": "assets/designed/components/product-grid.mp4", "poster": "assets/designed/components/product-grid.jpg", "label": "", "caption": "Product Grid: product cards with name and price."}, {"type": "video", "src": "assets/designed/components/product-grid-2.mp4", "poster": "assets/designed/components/product-grid-2.jpg", "label": "", "caption": "Product Grid 2: product cards with category tags."}], "preChallengeMedia": [{"type": "video", "src": "assets/designed/components/product-detail.mp4", "poster": "assets/designed/components/product-detail.jpg", "label": "", "caption": "Product Detail: a product page with colour options and buy buttons."}, {"type": "video", "src": "assets/designed/components/product-detail-4.mp4", "poster": "assets/designed/components/product-detail-4.jpg", "label": "", "caption": "Product Detail 4: a product page with licence options and prices."}], "challengeMedia": [{"type": "video", "src": "assets/designed/components/order-menu.mp4", "poster": "assets/designed/components/order-menu.jpg", "label": "", "caption": "Order Menu: a restaurant menu with category tabs."}], "didMedia": [{"type": "video", "src": "assets/designed/components/wishlist.mp4", "poster": "assets/designed/components/wishlist.jpg", "label": "", "caption": "Wishlist: a product grid where each item can be added to a wishlist."}, {"type": "video", "src": "assets/designed/components/comp-07.mp4", "poster": "assets/designed/components/comp-07.jpg", "label": "", "caption": "Text Effects 2: letters grow heavier as the cursor nears them."}]}, "base44-templates": {"id": "base44-templates", "title": "Base44 Templates flow", "subtitle": "Scaling AI-Native Web & App Design", "contextLabel": "Overview", "context": ["Templates on Base44 represent the intersection of brand identity and web design: each template is essentially a mini-brand tailored for a specific business or product niche. When I joined Base44, I was tasked with leading our template creation initiative.", "After months of tedious manual iterations, I spearheaded a radical workflow pivot: partnering with content strategy to target real user search demand and building an agentic AI flow that eliminated technical friction, so designers could focus purely on high-craft visual direction."], "role": ["**Role:** Design Lead & AI Workflow Architect", "**Scope:** Template Architecture, Content-Driven Design Strategy, Agentic Workflow Optimization", "**Platform:** Base44 Web & App Builder"], "sections": [{"title": "By the numbers", "stats": [{"num": "37", "text": "Official templates live in the Base44 gallery: 18 apps and 19 websites.", "size": "half"}, {"num": "100K+", "text": "Uses of the official templates, counting each person once per template.", "size": "half"}, {"num": "8,705", "text": "People have used Fitness Studio, the most-used template on this page.", "size": "half"}, {"num": "1,337", "text": "Templates in the gallery overall, community ones included.", "note": "Catalog figures as of November 2026.", "size": "half"}]}, {"title": "The challenge", "big": "Balancing scale with craft", "bullets": ["**The “vibe coding” learning curve.** Traditional web design relies on direct visual editing. Prompting AI to build tailored, bespoke layouts requires a fundamentally different mindset that initially created friction for designers.", "**Traditional workflows in an AI era.** Applying legacy drag-and-drop template workflows to prompt-driven development proved too slow and tedious for scaling output.", "**Balancing scale with craft.** We needed dozens of unique, production-ready app and website templates without sacrificing visual quality or falling back on repetitive layouts."]}, {"title": "Art direction", "gallery": [{"type": "video", "src": "assets/templates/fitness-studio.mp4", "poster": "assets/templates/fitness-studio.jpg", "label": ""}]}, {"title": "Strategic shift", "big": "Search-driven content strategy", "text": ["To move away from speculative design work, I collaborated closely with our Content Specialist to ground our template roadmap in hard user data."], "bullets": ["**Search intent mapping.** Analyzed top user search queries inside Base44 to identify high-demand web and app categories.", "**Targeted template roadmap.** Prioritized dozens of business archetypes, SaaS dashboards, e-commerce storefronts and service platforms that users were actively trying to build."]}, {"title": "Art direction", "gallery": [{"type": "video", "src": "assets/templates/travel-photography-portfolio.mp4", "poster": "assets/templates/travel-photography-portfolio.jpg", "label": ""}]}, {"title": "The breakthrough", "big": "The agentic template workflow", "flow": [{"title": "Search-driven brief"}, {"title": "Custom AI agent execution", "items": ["Generates core layout & structural code", "Handles boilerplate logic & wiring", "Establishes baseline responsive layout"]}, {"title": "Designer creative layer", "items": ["Bespoke brand identity & typography", "Fine-tuned visual craft & art direction", "Polished micro-interactions & details"]}], "bullets": ["**Automating the boilerplate.** An agent flow handles initial layout generation, site architecture and code setup based on the content brief.", "**Focus on pure design.** Designers spend their time on art direction, visual refinement and brand identity, the true essence of high-value design."]}, {"title": "Art direction", "gallery": [{"type": "video", "src": "assets/templates/product-landing-page.mp4", "poster": "assets/templates/product-landing-page.jpg", "label": ""}]}, {"title": "", "gallery": [{"type": "video", "src": "assets/templates/righteous-launch-ready-now.mp4", "poster": "assets/templates/righteous-launch-ready-now.jpg", "label": ""}]}], "outcomeTitle": "Impact & key takeaways", "impact": [{"title": "Workflow transformation", "text": "Shifted template production from a slow, manual prompting process into a high-velocity, designer-⁠led pipeline."}, {"title": "Content-market fit", "text": "Delivered dozens of targeted app and website templates directly solving top user search needs in Base44."}, {"title": "Design efficiency", "text": "Designers focus exclusively on creative decisions while the custom agentic flow handles technical build execution."}], "hero": {"type": "video", "src": "assets/templates/templates-showcase.mp4", "poster": "assets/templates/templates-showcase.jpg", "label": ""}}, "internal-art-direction": {"id": "internal-art-direction", "title": "Art Direction of Internal agency", "subtitle": "Internal Design Agency: Team Leadership & Art Direction", "contextLabel": "Overview", "context": ["As Design Team Manager and Art Director at Wix, I led a 22-person internal design agency, a dedicated “Design SWAT” team for high-impact company initiatives: from physical merchandise to employer branding and global digital campaigns.", "My focus was creative excellence: mentoring designers, art-directing complex briefs and guiding young creatives to agency-grade work."], "role": ["**Role:** Design Team Manager & Art Director", "**Team:** 22 multidisciplinary creatives (19 Tel Aviv, 2 Kyiv, 1 NYC)", "**Scope:** Physical merch, campus experiences, employer branding and systemic illustration", "**Design:** All work shown was designed by the team; I art-directed and mentored."], "hero": {"src": "assets/art-direction/v2/me-tableware-shoot.jpg", "alt": ""}, "sections": [{"title": "01", "big": "Merch & packaging", "text": ["Wix Things, the internal merchandise line: apparel concepts, print production and full-scale photoshoots."], "cols": 2, "gallery": [{"src": "assets/art-direction/v2/me-duffel-shoot.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-socks.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-coffee.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-gin.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-cups.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-duffels.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-bags.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-corridor.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-video.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tote.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-umbrella.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-smallbottle.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tee-2011.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tee-2014.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tee-2019.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tees-couple.jpg", "alt": ""}], "tiles": true}, {"title": "02", "big": "Events", "text": ["Branding for events on and off campus: one cohesive experience from concept to execution, with its own illustration language where it fits, print production and more."], "cols": 2, "gallery": [{"src": "assets/art-direction/v2/ev-summer.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-bar-poster.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-mural.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-kid.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-box.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-rocket.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-booth1.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-booth2.jpg", "alt": ""}], "tiles": true}, {"title": "03", "big": "Websites", "text": ["Landing pages, campaigns and digital publications for talent programmes and internal services."], "cols": 1, "gallery": [{"src": "assets/art-direction/v2/web-congrats.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-create.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-empower.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-growtech.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-analyst-orange.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-analyst.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-nyc.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-days.jpg", "alt": ""}], "tiles": true}, {"title": "04", "big": "Photoshoots", "cols": 2, "gallery": [{"src": "assets/art-direction/v2/ph-01.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-02.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-03.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-04.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-05.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-06.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-07.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-08.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-09.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-10.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-11.jpg", "alt": ""}], "tiles": true}, {"title": "05", "big": "Illustrations", "text": ["Wix’s illustration language is colourful, friendly and eclectic by design. We chose to welcome different styles, for a richer experience and plenty of creative freedom."], "cols": 2, "gallery": [{"src": "assets/art-direction/v2/il-badges.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-beer.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-xmas.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-2024.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-blocks.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-garden.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-surf.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-flowers.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-savedate.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-poster-breakfast.png", "alt": ""}, {"src": "assets/art-direction/v2/il-poster-dribble.png", "alt": ""}, {"src": "assets/art-direction/v2/il-poster-coffee.png", "alt": ""}, {"src": "assets/art-direction/v2/il-ship.png", "alt": ""}, {"src": "assets/art-direction/v2/il-2023.png", "alt": ""}, {"src": "assets/art-direction/v2/il-vector.png", "alt": ""}, {"src": "assets/art-direction/v2/il-shana-tova.png", "alt": ""}, {"src": "assets/art-direction/v2/il-basketball.png", "alt": ""}, {"src": "assets/art-direction/v2/il-presents.png", "alt": ""}, {"src": "assets/art-direction/v2/il-football.png", "alt": ""}, {"src": "assets/art-direction/v2/il-book-fair.png", "alt": ""}], "tiles": true}, {"title": "Leadership & creative mentorship", "bullets": ["**Creative mentorship.** Feedback channels, design critiques and core visual skills across print and digital.", "**Design SWAT strategy.** Challenged briefs with teams across the company and embedded designers in high-priority work.", "**Team alignment.** Kept remote hubs aligned with high standards and a collaborative culture."]}], "outcomeTitle": "Core impact", "impact": [{"title": "High visual standards at scale", "text": "Consistent art direction quality across a 22-person team and global offices."}, {"title": "Culture & brand alignment", "text": "Internal branding and campus life got the craft usually reserved for customer campaigns."}, {"title": "Creative empowerment", "text": "Critique frameworks that grew execution-focused designers into strategic visual leaders."}], "hideMeta": true}}</script>
+<script type="application/json" id="caseData">{"base44-components": {"id": "base44-components", "title": "Base44 Designed components", "subtitle": "A hand-crafted component library for an AI-native builder", "context": "A first-of-its-kind component library for the Base44 web and app builder, so users can add well-designed UI that also works better: solving real functional needs and adding genuine UX value, not generic AI output.", "role": ["**Role:** Design Lead & AI Workflow Architect. Set the creative direction, guided the team's AI workflow and built an automated QA agent.", "**Timeline:** 4 months.", "**Team:** Design Lead (me), Content Strategist, AI Specialist, Dedicated Builder Engineer, and 10+ designers across Tel Aviv and Kyiv."], "status": "Live in the Base44 builder.", "statement": "How do you build a component library for an AI-native builder that beats generic AI output, with more than ten designers in two cities?", "challenge": ["Generic AI generators produce cookie-cutter UI that lacks thoughtful UX. Every component needed real design craft and intentional functionality, and had to keep working inside whatever app it landed in."], "constraints": ["**Beating “AI slop”.** Bring real design craft and intentional functionality to every component.", "**Guiding distributed teams.** 10+ designers across Tel Aviv and Kyiv needed clear frameworks and regular oversight to keep quality consistent.", "**Complex functional QA.** Components had to inherit host site themes and keep their logic intact, like a shopping cart connected to checkout."], "did": ["**Built the content strategy on real demand.** With our Content Strategist I analysed Base44 search trends. Demand was highest for data visualization, where template components are usually dry, so we redesigned analytics panels, metrics cards and data tables to make complex admin layouts clear and engaging.", "**Kept two teams visually aligned.** Reference moodboards and style guidelines set expectations from the start, and a custom internal tracking app surfaced design drift early in weekly syncs.", "**Guided an AI-assisted design workflow.** I tested and refined the Claude prompt logic myself to find edge cases, then walked designers through it step by step, keeping their output aligned with Base44's structural rules.", "**Turned QA into an agent.** See below."], "hero": {"type": "video", "src": "assets/designed/components/components-hero.mp4", "poster": "assets/designed/components/components-hero.jpg", "label": "", "flat": true}, "sections": [{"title": "Streamlining QA with an agentic skill", "text": ["QA started as a manual bottleneck: hours of clicking through test sites to check responsive behavior, links and functional logic for every component. I designed an automated agentic QA workflow that turned it into a quick final sign-off."], "gallery": [{"type": "video", "src": "assets/designed/components/comp-01.mp4", "poster": "assets/designed/components/comp-01.jpg", "label": "", "caption": "Image Gallery 3: a numbered list that shows each item’s image."}, {"type": "video", "src": "assets/designed/components/comp-03.mp4", "poster": "assets/designed/components/comp-03.jpg", "label": "", "caption": "Image Gallery 7: a list of items, each opening its photo and description."}, {"type": "video", "src": "assets/designed/components/image-gallery-12.mp4", "poster": "assets/designed/components/image-gallery-12.jpg", "label": "", "caption": "Image Gallery 12: images build up into a collage, each with a title and credit."}], "cols": 1, "tiles": "framed"}], "statsLead": [{"num": "Used by thousands of people, every day.", "text": "The Base44 AI builder adds the library's components to the apps people create: around 11,000–12,000 new apps a day, and up to 800 an hour at peak times."}], "stats": [{"num": "30,000+", "text": "apps built with the components in the first days after launch.", "note": "For about 28,000 unique users."}, {"num": "83%", "text": "of apps get a matching component, found in about 0.25 seconds.", "note": "With a 100% success rate."}, {"num": "166", "text": "unique components actively deployed.", "items": ["Hero sections · ~14.6k apps", "Stat cards · 5.4k apps", "Dashboards · 2.1k apps"]}], "introMedia": [{"type": "video", "src": "assets/designed/components/product-grid.mp4", "poster": "assets/designed/components/product-grid.jpg", "label": "", "caption": "Product Grid: product cards with name and price."}, {"type": "video", "src": "assets/designed/components/product-grid-2.mp4", "poster": "assets/designed/components/product-grid-2.jpg", "label": "", "caption": "Product Grid 2: product cards with category tags."}], "preChallengeMedia": [{"type": "video", "src": "assets/designed/components/product-detail.mp4", "poster": "assets/designed/components/product-detail.jpg", "label": "", "caption": "Product Detail: a product page with colour options and buy buttons."}, {"type": "video", "src": "assets/designed/components/product-detail-4.mp4", "poster": "assets/designed/components/product-detail-4.jpg", "label": "", "caption": "Product Detail 4: a product page with licence options and prices."}], "challengeMedia": [{"type": "video", "src": "assets/designed/components/order-menu.mp4", "poster": "assets/designed/components/order-menu.jpg", "label": "", "caption": "Order Menu: a restaurant menu with category tabs."}], "didMedia": [{"type": "video", "src": "assets/designed/components/wishlist.mp4", "poster": "assets/designed/components/wishlist.jpg", "label": "", "caption": "Wishlist: a product grid where each item can be added to a wishlist."}, {"type": "video", "src": "assets/designed/components/comp-07.mp4", "poster": "assets/designed/components/comp-07.jpg", "label": "", "caption": "Text Effects 2: letters grow heavier as the cursor nears them."}]}, "base44-templates": {"id": "base44-templates", "title": "Base44 Templates flow", "subtitle": "Scaling AI-Native Web & App Design", "contextLabel": "Overview", "context": ["Templates on Base44 represent the intersection of brand identity and web design: each template is essentially a mini-brand tailored for a specific business or product niche. When I joined Base44, I was tasked with leading our template creation initiative.", "After months of tedious manual iterations, I spearheaded a radical workflow pivot: partnering with content strategy to target real user search demand and building an agentic AI flow that eliminated technical friction, so designers could focus purely on high-craft visual direction."], "role": ["**Role:** Design Lead & AI Workflow Architect", "**Scope:** Template Architecture, Content-Driven Design Strategy, Agentic Workflow Optimization", "**Platform:** Base44 Web & App Builder"], "sections": [{"title": "By the numbers", "stats": [{"num": "37", "text": "Official templates live in the Base44 gallery: 18 apps and 19 websites.", "size": "half"}, {"num": "100K+", "text": "Uses of the official templates, counting each person once per template.", "size": "half"}, {"num": "8,705", "text": "People have used Fitness Studio, the most-used template on this page.", "size": "half"}, {"num": "1,337", "text": "Templates in the gallery overall, community ones included.", "note": "Catalog figures as of November 2026.", "size": "half"}]}, {"title": "The challenge", "big": "Balancing scale with craft", "bullets": ["**The “vibe coding” learning curve.** Traditional web design relies on direct visual editing. Prompting AI to build tailored, bespoke layouts requires a fundamentally different mindset that initially created friction for designers.", "**Traditional workflows in an AI era.** Applying legacy drag-and-drop template workflows to prompt-driven development proved too slow and tedious for scaling output.", "**Balancing scale with craft.** We needed dozens of unique, production-ready app and website templates without sacrificing visual quality or falling back on repetitive layouts."]}, {"title": "Art direction", "gallery": [{"type": "video", "src": "assets/templates/fitness-studio.mp4", "poster": "assets/templates/fitness-studio.jpg", "label": ""}]}, {"title": "Strategic shift", "big": "Search-driven content strategy", "text": ["To move away from speculative design work, I collaborated closely with our Content Specialist to ground our template roadmap in hard user data."], "bullets": ["**Search intent mapping.** Analyzed top user search queries inside Base44 to identify high-demand web and app categories.", "**Targeted template roadmap.** Prioritized dozens of business archetypes, SaaS dashboards, e-commerce storefronts and service platforms that users were actively trying to build."]}, {"title": "Art direction", "gallery": [{"type": "video", "src": "assets/templates/travel-photography-portfolio.mp4", "poster": "assets/templates/travel-photography-portfolio.jpg", "label": ""}]}, {"title": "The breakthrough", "big": "The agentic template workflow", "flow": [{"title": "Search-driven brief"}, {"title": "Custom AI agent execution", "items": ["Generates core layout & structural code", "Handles boilerplate logic & wiring", "Establishes baseline responsive layout"]}, {"title": "Designer creative layer", "items": ["Bespoke brand identity & typography", "Fine-tuned visual craft & art direction", "Polished micro-interactions & details"]}], "bullets": ["**Automating the boilerplate.** An agent flow handles initial layout generation, site architecture and code setup based on the content brief.", "**Focus on pure design.** Designers spend their time on art direction, visual refinement and brand identity, the true essence of high-value design."]}, {"title": "Art direction", "gallery": [{"type": "video", "src": "assets/templates/product-landing-page.mp4", "poster": "assets/templates/product-landing-page.jpg", "label": ""}]}, {"title": "", "gallery": [{"type": "video", "src": "assets/templates/righteous-launch-ready-now.mp4", "poster": "assets/templates/righteous-launch-ready-now.jpg", "label": ""}]}], "outcomeTitle": "Impact & key takeaways", "impact": [{"title": "Workflow transformation", "text": "Shifted template production from a slow, manual prompting process into a high-velocity, designer-⁠led pipeline."}, {"title": "Content-market fit", "text": "Delivered dozens of targeted app and website templates directly solving top user search needs in Base44."}, {"title": "Design efficiency", "text": "Designers focus exclusively on creative decisions while the custom agentic flow handles technical build execution."}], "hero": {"type": "video", "src": "assets/templates/templates-showcase.mp4", "poster": "assets/templates/templates-showcase.jpg", "label": ""}}, "internal-art-direction": {"id": "internal-art-direction", "title": "Art Direction of Internal agency", "subtitle": "Internal Design Agency: Team Leadership & Art Direction", "contextLabel": "Overview", "context": ["As Design Team Manager and Art Director at Wix, I led a 22-person internal design agency, a dedicated “Design SWAT” team for high-impact company initiatives: from physical merchandise to employer branding and global digital campaigns.", "My focus was creative excellence: mentoring designers, art-directing complex briefs and guiding young creatives to agency-grade work."], "role": ["**Role:** Design Team Manager & Art Director", "**Team:** 22 multidisciplinary creatives (19 Tel Aviv, 2 Kyiv, 1 NYC)", "**Scope:** Physical merch, campus experiences, employer branding and systemic illustration", "**Design:** All work shown was designed by the team; I art-directed and mentored."], "hero": {"src": "assets/art-direction/v2/me-tableware-shoot.jpg", "alt": ""}, "sections": [{"title": "01", "big": "Merch & packaging", "text": ["Wix Things, the internal merchandise line: apparel concepts, print production and full-scale photoshoots."], "cols": 2, "gallery": [{"src": "assets/art-direction/v2/me-duffel-shoot.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-socks.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-coffee.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-gin.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-cups.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-duffels.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-bags.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-corridor.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-video.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tote.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-umbrella.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-smallbottle.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tee-2011.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tee-2014.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tee-2019.jpg", "alt": ""}, {"src": "assets/art-direction/v2/me-tees-couple.jpg", "alt": ""}], "tiles": true}, {"title": "02", "big": "Events", "text": ["Branding for events on and off campus: one cohesive experience from concept to execution, with its own illustration language where it fits, print production and more."], "cols": 2, "gallery": [{"src": "assets/art-direction/v2/ev-summer.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-bar-poster.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-mural.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-kid.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-box.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-rocket.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-booth1.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ev-booth2.jpg", "alt": ""}], "tiles": true}, {"title": "03", "big": "Websites", "text": ["Landing pages, campaigns and digital publications for talent programmes and internal services."], "cols": 1, "gallery": [{"src": "assets/art-direction/v2/web-congrats.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-create.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-empower.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-growtech.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-analyst-orange.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-analyst.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-nyc.jpg", "alt": ""}, {"src": "assets/art-direction/v2/web-days.jpg", "alt": ""}], "tiles": true}, {"title": "04", "big": "Photoshoots", "cols": 2, "gallery": [{"src": "assets/art-direction/v2/ph-01.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-02.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-03.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-04.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-05.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-06.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-07.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-08.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-09.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-10.jpg", "alt": ""}, {"src": "assets/art-direction/v2/ph-11.jpg", "alt": ""}], "tiles": true}, {"title": "05", "big": "Illustrations", "text": ["Wix’s illustration language is colourful, friendly and eclectic by design. We chose to welcome different styles, for a richer experience and plenty of creative freedom."], "cols": 2, "gallery": [{"src": "assets/art-direction/v2/il-badges.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-beer.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-xmas.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-2024.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-blocks.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-garden.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-surf.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-flowers.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-savedate.jpg", "alt": ""}, {"src": "assets/art-direction/v2/il-poster-breakfast.png", "alt": ""}, {"src": "assets/art-direction/v2/il-poster-dribble.png", "alt": ""}, {"src": "assets/art-direction/v2/il-poster-coffee.png", "alt": ""}, {"src": "assets/art-direction/v2/il-ship.png", "alt": ""}, {"src": "assets/art-direction/v2/il-2023.png", "alt": ""}, {"src": "assets/art-direction/v2/il-vector.png", "alt": ""}, {"src": "assets/art-direction/v2/il-shana-tova.png", "alt": ""}, {"src": "assets/art-direction/v2/il-basketball.png", "alt": ""}, {"src": "assets/art-direction/v2/il-presents.png", "alt": ""}, {"src": "assets/art-direction/v2/il-football.png", "alt": ""}, {"src": "assets/art-direction/v2/il-book-fair.png", "alt": ""}], "tiles": true}, {"title": "Leadership & creative mentorship", "bullets": ["**Creative mentorship.** Feedback channels, design critiques and core visual skills across print and digital.", "**Design SWAT strategy.** Challenged briefs with teams across the company and embedded designers in high-priority work.", "**Team alignment.** Kept remote hubs aligned with high standards and a collaborative culture."]}], "outcomeTitle": "Core impact", "impact": [{"title": "High visual standards at scale", "text": "Consistent art direction quality across a 22-person team and global offices."}, {"title": "Culture & brand alignment", "text": "Internal branding and campus life got the craft usually reserved for customer campaigns."}, {"title": "Creative empowerment", "text": "Critique frameworks that grew execution-focused designers into strategic visual leaders."}], "hideMeta": true}}</script>
 
 <script>
 // ---- Content: swap this block to reuse the template ----
@@ -408,12 +420,17 @@ const TEAMS = [
       // From v1's "Various Things I've designed" page.
       // Each template: its text and link, then its video.
       { slug: "templates", title: "Templates", rows: [
-        { text: ["A portfolio template for designers and art directors: a confident intro, an index of selected work and a page for every project, laid out with an editorial feel.", "[View the template](https://greenway-gallery-view.base44.app)"] },
-        [{ type: "video", src: "assets/designed/greenway-portfolio.mp4", poster: "assets/designed/greenway-portfolio.jpg" }],
-        { text: ["A mood and mental health journal app with a calm, gentle feel: a quick daily check-in for mood, emotions, sleep and energy, a view of the week, and a Trends page that shows patterns over time. Not live yet.", "[View the app](https://mood-mental-health-journal-copy-bdce4a0a.base44.app)"] },
-        [{ type: "video", src: "assets/designed/mood-journal.mp4", poster: "assets/designed/mood-journal.jpg" }],
+        // Order set by Ella (2026-12-03).
         { text: ["Wine Stories, a Wix Studio website template for a wine tour business: big landscape imagery, an elegant serif wordmark and a soft, warm palette, with pages for tours, the story behind them and booking.", "[View the template](https://www.wix.com/website-template/view/html/3636)"] },
         [{ type: "video", src: "assets/designed/wine-tour.mp4", poster: "assets/designed/wine-tour.jpg" }],
+        { text: ["A portfolio template for designers and art directors: a confident intro, an index of selected work and a page for every project, laid out with an editorial feel.", "[View the template](https://greenway-gallery-view.base44.app)"] },
+        [{ type: "video", src: "assets/designed/greenway-portfolio.mp4", poster: "assets/designed/greenway-portfolio.jpg" }],
+        { text: ["Daily Planner & To-Do, a Base44 app template: a week at a glance, with each day’s tasks, times, categories and priorities, and a simple count of what’s done.", "[View the app](https://daily-planner-to-do-copy-3e28d991.base44.app/)"] },
+        [{ type: "video", src: "assets/designed/daily-planner.mp4", poster: "assets/designed/daily-planner.jpg" }],
+        { text: ["A mood and mental health journal app with a calm, gentle feel: a quick daily check-in for mood, emotions, sleep and energy, a view of the week, and a Trends page that shows patterns over time. Not live yet.", "[View the app](https://mood-mental-health-journal-copy-bdce4a0a.base44.app)"] },
+        [{ type: "video", src: "assets/designed/mood-journal.mp4", poster: "assets/designed/mood-journal.jpg" }],
+        { text: ["An appointment booking app for a beauty studio, a Base44 template: clients choose a treatment, pick a time and see their bookings, on a calm page with a warm, editorial feel.", "[View the app](https://appointment-booking-copy-e0350769.base44.app/book)"] },
+        [{ type: "video", src: "assets/designed/appointment-booking.mp4", poster: "assets/designed/appointment-booking.jpg" }],
         { text: ["Platform Explorer, a Base44 vibe coding template. It scans every corner of social media and surfaces what actually matters, curated by AI and personalised to your world, with a live feed of what\u2019s trending across platforms.", "[View the template](https://base44.com/templates/apps/view/social-platform-content-recommendation)"] },
         [{ type: "video", src: "assets/templates/social-platform-content-recommendation.mp4", poster: "assets/templates/social-platform-content-recommendation.jpg" }],
       ] },
@@ -567,7 +584,7 @@ $("#home").addEventListener("wheel", e => {
   e.preventDefault();
   const d = e.deltaX;
   if (Math.abs(d) < 12 || Date.now() < wheelLock) return;
-  wheelLock = Date.now() + 850;
+  wheelLock = Date.now() + 1200;
   step(d > 0 ? 1 : -1);
 }, { passive: false });
 addEventListener("keydown", e => {
@@ -576,6 +593,148 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") step(-1);
   if (e.key === "Enter" && document.activeElement === document.body) location.hash = "#/" + TEAMS[tiles[cur].dataset.i].slug;
 });
+
+// Autoplay: the next tile moves to the middle every 5 s. It waits while the pointer is over the tiles,
+// during a drag, off the homepage, in a hidden tab and for people who ask for reduced motion.
+// Any move by the visitor restarts the wait.
+const AUTO_MS = 5000;
+let autoT = 0, hover = false;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
+function autoplay() {
+  clearTimeout(autoT);
+  autoT = setTimeout(() => {
+    if (!hover && !drag && !PHONE.matches && !REDUCED.matches && !document.hidden && $("#home").classList.contains("on")) step(1);
+    autoplay();
+  }, AUTO_MS);
+}
+stage.addEventListener("pointerenter", () => { hover = true; });
+stage.addEventListener("pointerleave", () => { hover = false; autoplay(); });
+["pointerdown", "wheel", "keydown"].forEach(ev => addEventListener(ev, () => autoplay(), { passive: true }));
+autoplay();
+
+/* ---------- Cloth: while the carousel moves, each picture sways like a sheet of cloth pinned at its top edge,
+   then swings back and settles flat. The pictures stay in the page (for layout, clicks and video playback);
+   a WebGL canvas over the stage draws them. Without WebGL2, on phones or with reduced motion, nothing changes. ---------- */
+(function cloth() {
+  if (REDUCED.matches) return;
+  const cv = document.createElement("canvas");
+  cv.className = "cloth";
+  cv.setAttribute("aria-hidden", "true");
+  const gl = cv.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: false });
+  if (!gl) return;
+  const VS = `#version 300 es
+  in vec2 a;
+  uniform vec4 R; uniform vec2 S; uniform float D, T; uniform vec4 U;
+  out vec2 vUv; out vec3 vP;
+  void main() {
+    float hang = pow(a.y, 1.6);                       // 0 at the pinned top edge, 1 at the bottom
+    float amt = D * hang;
+    float s = sin(a.x * 3.14159);
+    float x = R.x + a.x * R.z - amt * (0.75 + 0.25 * s);
+    float y = R.y + a.y * R.w - abs(amt) * 0.12 * s;
+    float z = abs(D) * hang * (0.6 * sin(a.x * 8.0 + a.y * 4.0 - T * 4.0) + 0.3 * s);
+    vP = vec3(x, y, z);
+    float k = 1400.0 / (1400.0 - z);                  // a little perspective, so folds come forward
+    vec2 c = S * 0.5, p = c + (vec2(x, y) - c) * k;
+    gl_Position = vec4(p.x / S.x * 2.0 - 1.0, 1.0 - p.y / S.y * 2.0, 0.0, 1.0);
+    vUv = U.xy + a * U.zw;
+  }`;
+  const FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv; in vec3 vP; uniform sampler2D tex; out vec4 o;
+  void main() {
+    vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
+    if (n.z < 0.0) n = -n;
+    vec3 L = normalize(vec3(-0.4, -0.5, 1.0));
+    float sh = 1.0 + 0.9 * (dot(n, L) - L.z);         // exactly 1 when flat: the picture's own colours
+    o = vec4(texture(tex, vUv).rgb * sh, 1.0);
+  }`;
+  const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return gl.getShaderParameter(x, gl.COMPILE_STATUS) ? x : null; };
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  // A 32 x 32 grid from (0,0) top-left to (1,1) bottom-right.
+  const G = 32, pts = [], idx = [];
+  for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) pts.push(i / G, j / G);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const q = j * (G + 1) + i; idx.push(q, q + 1, q + G + 1, q + 1, q + G + 2, q + G + 1); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  const u = n => gl.getUniformLocation(prog, n), uR = u("R"), uS = u("S"), uD = u("D"), uT = u("T"), uU = u("U");
+  stage.appendChild(cv);
+  stage.classList.add("gl");
+
+  // One texture per picture. A video shows its poster until it has frames of its own.
+  const texs = new Map();
+  function texFor(m) {
+    let e = texs.get(m);
+    if (!e) {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([242, 243, 237, 255]));
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      e = { t, w: 0, h: 0, from: null };
+      if (m.tagName === "VIDEO" && m.poster) { e.poster = new Image(); e.poster.src = m.poster; }
+      texs.set(m, e);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, e.t);
+    const put = src => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
+    if (m.tagName === "VIDEO") {
+      if (m.readyState >= 2 && (!m.paused || e.from !== "video")) { put(m); e.from = "video"; e.w = m.videoWidth; e.h = m.videoHeight; }
+      else if (e.from == null && e.poster && e.poster.complete && e.poster.naturalWidth) { put(e.poster); e.from = "poster"; e.w = e.poster.naturalWidth; e.h = e.poster.naturalHeight; }
+    } else if (e.from == null && m.complete && m.naturalWidth) { put(m); e.from = "img"; e.w = m.naturalWidth; e.h = m.naturalHeight; }
+    return e;
+  }
+  // object-fit: cover, with the tile's focus point.
+  function coverUV(e, rw, rh, op) {
+    if (!e.w) return [0, 0, 1, 1];
+    const [ox, oy] = (op || "50% 50%").trim().split(/\s+/).map(v => parseFloat(v) / 100);
+    const ia = e.w / e.h, ra = rw / rh;
+    if (ia > ra) { const sx = ra / ia; return [(1 - sx) * (isNaN(ox) ? .5 : ox), 0, sx, 1]; }
+    const sy = ia / ra; return [0, (1 - sy) * (isNaN(oy) ? .5 : oy), 1, sy];
+  }
+
+  let lastX = null, lastT = 0, d = 0, dv = 0, sp = 0;
+  const ops = new Map();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (PHONE.matches || !$("#home").classList.contains("on")) { lastX = null; return; }
+    const sr = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = Math.round(sr.width * dpr), H = Math.round(sr.height * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    // How fast the row moves (px per 60 fps frame). The silent jump back to the middle copy is ignored.
+    const x = track.getBoundingClientRect().left, dt = Math.max(1, now - lastT) / 16.67;
+    let v = lastX == null ? 0 : (x - lastX) / dt;
+    if (Math.abs(v) > 160) v = 0;
+    lastX = x; lastT = now;
+    // A damped spring follows the speed, so the cloth trails the move, swings past and settles.
+    sp += (v - sp) * Math.min(1, 0.15 * dt);   // smoothed speed
+    const target = Math.max(-80, Math.min(80, sp * 5));
+    dv += (target - d) * 0.04 * Math.min(dt, 3);
+    dv *= Math.pow(0.88, Math.min(dt, 3));
+    d += dv;
+    if (Math.abs(d) < 0.02 && Math.abs(dv) < 0.02) { d = 0; dv = 0; }
+    gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(uS, sr.width, sr.height); gl.uniform1f(uD, d); gl.uniform1f(uT, now / 1000);
+    tiles.forEach(el => {
+      const pic = el.querySelector(".pic"), m = pic && pic.querySelector(":scope > img, :scope > video");
+      if (!m) return;
+      const r = pic.getBoundingClientRect();
+      if (r.right < sr.left - 120 || r.left > sr.right + 120 || !r.width) return;
+      if (!ops.has(el)) ops.set(el, getComputedStyle(el).getPropertyValue("--op"));
+      const e = texFor(m);
+      gl.uniform4f(uR, r.left - sr.left, r.top - sr.top, r.width, r.height);
+      gl.uniform4fv(uU, coverUV(e, r.width, r.height, ops.get(el)));
+      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+    });
+  }
+  requestAnimationFrame(frame);
+})();
 
 /* ---------- Text + media blocks for the right scroll (from Ella's v1 cases) ---------- */
 const paras = t => [].concat(t || []).map(p => `<p>${md(p)}</p>`).join("");
@@ -597,7 +756,7 @@ function numsHTML(stats) {
 function flowHTML(flow) {
   return flow && flow.length ? `<ol class="flow">${flow.map((f, i) => `<li><span>${pad(i + 1)}</span>${esc(f.title)}${f.items ? `<ul>${f.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>` : "";
 }
-const tx = (label, body) => body ? `<section class="tx reveal"><h3>${esc(label || "")}</h3><div class="body">${body}</div></section>` : "";
+const tx = (label, body, cls) => body ? `<section class="tx reveal${cls ? " " + cls : ""}"><h3>${esc(label || "")}</h3><div class="body">${body}</div></section>` : "";
 // Media: one per row, or two per row when the v1 case showed them in two columns.
 let BOXED = false;     // set while rendering a project with `boxed: true`
 function mediaHTML(list, cols) {
@@ -615,7 +774,7 @@ function sectionHTML(sec, skipLabel) {
     + mediaHTML([sec.figure, ...(sec.gallery || [])], sec.cols);
 }
 function outcomeHTML(cs) {
-  const lead = (cs.statsLead || []).map(x => `<p class="lead">${esc(x.num)}</p><p>${md(x.text)}</p>`).join("");
+  const lead = (cs.statsLead || []).map(x => `<p class="lead short">${esc(x.num)}</p><p>${md(x.text)}</p>`).join("");
   const impact = itemsHTML((cs.impact || []).map(x => `**${x.title}.** ${x.text}`));
   const body = lead + numsHTML(cs.stats) + impact;
   return body ? tx(cs.outcomeTitle || "The outcome", body) : "";
@@ -632,7 +791,7 @@ function projectBodyInner(w, t) {
   const cs = CASES[w.cs];
   if (w.sec != null) return sectionHTML({ ...cs.sections[w.sec], text: null }, true);   // its text is the project blurb
   let h = mediaHTML([cs.hero]);
-  h += tx(cs.contextLabel || "Context", paras(cs.context) + factsHTML(cs.role) + (cs.status ? factsHTML([`**Status:** ${cs.status}`]) : ""));
+  h += tx(cs.subtitle || cs.contextLabel || "Context", paras(cs.context) + factsHTML(cs.role) + (cs.status ? factsHTML([`**Status:** ${cs.status}`]) : ""), cs.subtitle ? "ink" : "");
   h += mediaHTML(cs.introMedia);
   if (w.outcomeFirst) h += outcomeHTML(cs);   // the numbers come right after the first videos
   h += mediaHTML(cs.preChallengeMedia);
@@ -657,8 +816,8 @@ function renderTeam(t, w) {
   const i = TEAMS.indexOf(t), k = t.work.indexOf(w);
   const own = k > 0 || !(t.text && t.text.length);   // the project's own blurb, not the team's
   // The project's name shows only in the menu (a hidden heading keeps it for screen readers).
-  const head = (w.cs && w.sec == null && CASES[w.cs].subtitle ? `<p>${esc(CASES[w.cs].subtitle)}</p>` : "")
-    + (own && projectBlurb(w) ? `<div class="p-blurb">${paras(projectBlurb(w))}</div>` : "");
+  // The case study's subtitle is now the label of its first text block (see projectBodyInner).
+  const head = (own && projectBlurb(w) ? `<div class="p-blurb">${paras(projectBlurb(w))}</div>` : "");
   const nextW = t.work[k + 1], nextT = TEAMS[(i + 1) % N];
   const next = nextW
     ? `<a class="next" href="#/${t.slug}/${nextW.slug}"><small>Next project</small><span class="big">${esc(nextW.title)}</span></a>`
